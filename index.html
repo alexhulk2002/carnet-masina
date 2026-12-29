@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Carnetul mașinii</title>
+<meta name="theme-color" content="#121a21">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+/* Carnet de service: asfalt rece, albastru de indicator, martori de bord. O coloană. */
+:root{--bg:#e8ecef;--card:#fbfcfd;--ink:#15212b;--mute:#52626f;--line:#cdd6dd;--accent:#0a5c80;--on-accent:#fff;
+--over:#b3261e;--soon:#8f5500;--lamp:#eda100;--ok:#1d7048;--odo:#121a21;--odo-ink:#f4f7f9;
+--body:"Barlow",system-ui,sans-serif;--disp:"Barlow Condensed","Arial Narrow",sans-serif;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e1419;--card:#172129;--ink:#e7eef3;--mute:#9badba;--line:#2b3944;--accent:#55b8da;--on-accent:#062330;--over:#ff7a6e;--soon:#f2b24b;--lamp:#f2b24b;--ok:#55cc92;--odo:#04080b;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0e1419;--card:#172129;--ink:#e7eef3;--mute:#9badba;--line:#2b3944;--accent:#55b8da;--on-accent:#062330;--over:#ff7a6e;--soon:#f2b24b;--lamp:#f2b24b;--ok:#55cc92;--odo:#04080b;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.45 var(--body);padding:0 16px 48px}
+.wrap{max-width:560px;margin:0 auto}
+h1,h2,h3{font-family:var(--disp);margin:0;line-height:1.1;text-wrap:balance}
+h1{font-size:30px;font-weight:700}h2{font-size:21px;font-weight:600;margin:24px 0 8px}h3{font-size:20px;font-weight:600}
+p{margin:0}
+button,.btn{font:600 15px/1 var(--body);min-height:40px;padding:8px 14px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.primary{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.wide{width:100%;margin-top:12px;min-height:48px}
+.link{border:0;background:none;color:var(--accent);padding:4px 2px;min-height:32px}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+[hidden]{display:none!important}
+.mute{color:var(--mute);font-size:14px}
+header{padding:16px 0 12px;display:grid;grid-template-columns:1fr auto;gap:10px;align-items:start}
+.plate{display:inline-flex;margin-top:6px;border:2px solid #222;border-radius:4px;overflow:hidden;background:#fff;color:#111;font:700 17px/1.3 var(--disp);letter-spacing:.06em}
+.plate i{font-style:normal;background:#003399;color:#fff;padding:0 5px;font-size:12px;display:flex;align-items:flex-end}
+.plate b{padding:1px 8px}
+.odo{grid-column:1/-1;background:var(--odo);color:var(--odo-ink);border:0;border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:8px;min-height:0}
+.digits{display:flex;gap:3px;align-items:flex-end;justify-content:center}
+.digits span{font:600 38px/1 var(--disp);width:34px;padding:7px 0;text-align:center;background:linear-gradient(#000,#2a343d 50%,#000);border-radius:4px;color:#f4f7f9}
+.digits em{font:600 18px var(--disp);font-style:normal;margin-left:8px;padding-bottom:7px}
+.odo small{font:500 13px var(--body);color:#aab9c5}
+.banner{border-left:4px solid var(--lamp);background:var(--card);padding:10px 12px;border-radius:6px;font-size:14px;margin-bottom:10px}
+nav{position:sticky;top:0;z-index:2;background:var(--bg);display:grid;grid-template-columns:repeat(3,1fr);border-bottom:2px solid var(--line)}
+nav button{border:0;border-radius:0;background:none;font:600 19px var(--disp);color:var(--mute);min-height:46px;border-bottom:3px solid transparent;margin-bottom:-2px}
+nav button[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--accent)}
+.summary{margin-top:12px;background:var(--card);border-radius:10px;padding:12px 14px;border:1px solid var(--line)}
+.summary strong{font:700 23px/1.15 var(--disp);display:block}
+.summary ol{margin:6px 0 0;padding-left:20px}
+.list{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+.item{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+.row{display:flex;justify-content:space-between;gap:10px;align-items:center}
+.lamp{width:12px;height:12px;border-radius:50%;background:var(--ok);flex:none}
+.head{display:flex;gap:9px;align-items:center}
+.over .lamp{background:var(--over);box-shadow:0 0 0 4px color-mix(in srgb,var(--over) 25%,transparent)}
+.soon .lamp{background:var(--lamp);box-shadow:0 0 0 4px color-mix(in srgb,var(--lamp) 28%,transparent)}
+.over{border-color:var(--over)}.soon{border-color:var(--lamp)}
+.state{font-weight:600;margin-top:5px;color:var(--ok)}.over .state{color:var(--over)}.soon .state{color:var(--soon)}
+.bar{height:6px;background:var(--line);border-radius:3px;margin-top:8px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--ok)}.over .bar i{background:var(--over)}.soon .bar i{background:var(--lamp)}
+.actions{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.actions button{min-height:36px;font-size:14px}
+.slim{padding:8px 10px 8px 14px}.slim span{font-weight:500}
+.stats{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px;margin-top:12px}
+.big{font:700 58px/1 var(--disp);font-variant-numeric:tabular-nums}
+.big em{font:600 20px var(--disp);font-style:normal;color:var(--mute);margin-left:6px}
+dl{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0 0;border-top:1px solid var(--line);padding-top:10px}
+dt{font-size:13px;color:var(--mute)}dd{margin:0;font:600 21px var(--disp);font-variant-numeric:tabular-nums}
+svg{display:block;width:100%;height:auto;overflow:visible}
+svg text{fill:var(--mute);font:500 11px var(--body)}
+dialog{border:1px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink);width:min(440px,calc(100% - 24px));padding:18px;max-height:90%;overflow:auto}
+dialog::backdrop{background:rgba(5,10,15,.55)}
+label{display:block;margin-top:12px;font-weight:500;font-size:14px}
+input:not([type=checkbox]){display:block;width:100%;min-width:0;margin-top:4px;font:400 16px var(--body);padding:10px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);min-height:44px}
+label.check{display:flex;gap:10px;align-items:center;min-height:32px}
+label.check input{width:20px;height:20px;flex:none}
+.err{color:var(--over);font-weight:600;margin-top:10px}
+.foot{display:flex;gap:8px;justify-content:flex-end;margin-top:16px;flex-wrap:wrap}
+.foot .danger{margin-right:auto;color:var(--over)}
+.toast{position:fixed;left:16px;right:16px;bottom:16px;max-width:528px;margin:0 auto;background:var(--ink);color:var(--bg);border-radius:8px;padding:12px 14px;z-index:5}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div><h1 id="carName">VW Passat B6</h1><span class="plate" id="plate" hidden><i>RO</i><b id="plateNo"></b></span></div>
+  <button id="btnCar" type="button">Setări</button>
+  <button class="odo" id="odo" type="button"><span class="digits" id="digits"></span><small id="odoHint">Se încarcă datele…</small></button>
+</header>
+<p class="banner" id="banner" hidden></p>
+<nav role="tablist">
+  <button type="button" role="tab" data-tab="service">Service</button>
+  <button type="button" role="tab" data-tab="alimentari">Alimentări</button>
+  <button type="button" role="tab" data-tab="istoric">Istoric</button>
+</nav>
+<main>
+  <section id="p-service">
+    <div class="summary" id="summary"></div>
+    <div class="list" id="items"></div>
+    <div id="unsetWrap"><h2>De completat</h2><div class="list" id="unset"></div></div>
+    <button class="wide" type="button" data-act="addItem">Adaugă o lucrare</button>
+    <button class="link" type="button" data-act="restore" id="restore" hidden>Readu lucrările șterse</button>
+    <h2>Notificări pe telefon</h2>
+    <p class="mute">Aplicația te avertizează când o deschizi. Pentru o notificare cât e închisă, pune mementourile în calendar. Datele pentru kilometri sunt estimate din cât conduci, așa că refă mementoul dacă ritmul se schimbă (și șterge-l pe cel vechi).</p>
+    <button class="wide" type="button" data-act="icsAll">Descarcă toate mementourile (.ics)</button>
+  </section>
+  <section id="p-alimentari" hidden>
+    <button class="primary wide" type="button" data-act="addFuel">Adaugă o alimentare</button>
+    <div class="stats" id="stats"></div>
+    <div id="chart"></div>
+    <div class="list" id="fuel"></div>
+  </section>
+  <section id="p-istoric" hidden><div id="logTotal"></div><div class="list" id="log"></div></section>
+  <h2>Copie de siguranță</h2>
+  <p class="mute">Datele stau doar pe acest telefon. Salvează din când în când o copie.</p>
+  <button class="wide" type="button" id="backup">Salvează o copie a datelor</button>
+  <button class="wide" type="button" id="importBtn">Importă date</button>
+  <input type="file" id="importFile" accept=".json,application/json" hidden>
+</main>
+</div>
+<dialog id="dlg"><form id="frm" novalidate></form></dialog>
+<div class="toast" id="toast" role="status" hidden></div>
+
+<script id="logic">
+const DEFAULTS=[
+ {id:'oil',name:'Ulei 5W-30 (VW 507.00) și filtru',km:15000,months:12},
+ {id:'air',name:'Filtru de aer',km:30000,months:24},
+ {id:'cabin',name:'Filtru de habitaclu (polen)',km:60000,months:24},
+ {id:'fuelfilter',name:'Filtru de motorină',km:30000,months:24},
+ {id:'brake',name:'Lichid de frână',km:null,months:24},
+ {id:'coolant',name:'Antigel',km:100000,months:60},
+ {id:'timing',name:'Distribuție, rolă și pompă de apă',km:120000,months:60},
+ {id:'dsg',name:'Ulei și filtru DSG (doar la automată)',km:60000,months:null},
+ {id:'itp',name:'ITP',kind:'expiry'},
+ {id:'rca',name:'Asigurare RCA',kind:'expiry'},
+ {id:'rov',name:'Rovinietă',kind:'expiry'}];
+const DAY=864e5;
+const toDate=s=>{const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d,12)};
+const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const addDays=(s,n)=>{const d=toDate(s);d.setDate(d.getDate()+n);return iso(d)};
+const addMonths=(s,n)=>{const d=toDate(s),t=new Date(d.getFullYear(),d.getMonth()+n,1,12);t.setDate(Math.min(d.getDate(),new Date(t.getFullYear(),t.getMonth()+1,0).getDate()));return iso(t)};
+const diffDays=(a,b)=>Math.round((toDate(b)-toDate(a))/DAY);
+function readings(car,fuel,log){
+  const r=[...fuel,...log].filter(x=>x.km!=null&&x.date).map(x=>({date:x.date,km:x.km}));
+  if(car.km!=null&&car.kmDate)r.push({date:car.kmDate,km:car.km});
+  return r.sort((a,b)=>a.date.localeCompare(b.date)||a.km-b.km);
+}
+function kmPerDay(r,car,today){
+  const y=r.filter(x=>diffDays(x.date,today)<=365);
+  if(y.length>1){const a=y[0],b=y[y.length-1],n=diffDays(a.date,b.date);if(n>=30&&b.km>a.km)return (b.km-a.km)/n}
+  return (car.kmYear||12000)/365;
+}
+function itemStatus(it,c){
+  if(it.kind==='expiry'){
+    if(!it.due)return{state:'unset'};
+    const days=diffDays(c.today,it.due);
+    return{state:days<0?'over':days<=c.warnDays?'soon':'ok',days,due:it.due,kmLeft:null,progress:Math.min(1,Math.max(0,1-days/365))};
+  }
+  const hasKm=it.km>0&&it.lastKm!=null, hasT=it.months>0&&!!it.lastDate;
+  const kmLeft=hasKm&&c.km!=null?it.lastKm+it.km-c.km:null;
+  const timeDue=hasT?addMonths(it.lastDate,it.months):null;
+  const days=timeDue?diffDays(c.today,timeDue):null;
+  if(it.unknown&&it.lastKm==null&&!it.lastDate)return{state:'over',unknown:true,kmLeft:null,days:null,due:c.today,progress:1};
+  if(kmLeft==null&&days==null)return{state:'unset',needKm:hasKm};
+  const kmDue=kmLeft!=null?addDays(c.today,Math.min(3650,Math.ceil(Math.max(kmLeft,0)/c.rate))):null;
+  const due=[timeDue,kmDue].filter(Boolean).sort()[0];
+  const over=(kmLeft!=null&&kmLeft<=0)||(days!=null&&days<0);
+  const soon=(kmLeft!=null&&kmLeft<=c.warnKm)||(days!=null&&days<=c.warnDays);
+  const progress=Math.min(1,Math.max(0,kmLeft!=null?1-kmLeft/it.km:0,days!=null?1-days/(it.months*30.44):0));
+  return{state:over?'over':soon?'soon':'ok',kmLeft,days,due,progress,
+    partial:(it.km>0&&kmLeft==null)||(it.months>0&&days==null)};
+}
+function consumption(fuel){
+  const s=[...fuel].sort((a,b)=>a.km-b.km||a.date.localeCompare(b.date));
+  let from=null,liters=0,cost=0,priced=true;const seg=[];
+  for(const e of s){
+    if(e.missed)from=null;
+    if(from!=null){liters+=e.liters;if(e.total!=null)cost+=e.total;else priced=false}
+    if(e.full){
+      if(from!=null&&e.km>from)seg.push({id:e.id,date:e.date,dist:e.km-from,liters,cost:priced?cost:null,cons:liters/(e.km-from)*100});
+      from=e.km;liters=0;cost=0;priced=true;
+    }
+  }
+  const sum=(a,f)=>a.reduce((t,x)=>t+f(x),0);
+  const dist=sum(seg,x=>x.dist), p=seg.filter(x=>x.cost!=null);
+  return{seg,avg:dist?sum(seg,x=>x.liters)/dist*100:null,last:seg.length?seg[seg.length-1].cons:null,
+    cost100:p.length?sum(p,x=>x.cost)/sum(p,x=>x.dist)*100:null};
+}
+function fuelOrderError(e,others){
+  for(const o of others){
+    if(o.km===e.km)return 'Există deja o alimentare la acest kilometraj.';
+    if((o.date<e.date&&o.km>e.km)||(o.date>e.date&&o.km<e.km))
+      return 'Kilometrajul nu se potrivește cu alimentarea din '+o.date.split('-').reverse().join('.')+' ('+o.km+' km).';
+  }
+  return null;
+}
+</script>
+
+<script>
+const $=id=>document.getElementById(id);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const nf=(n,d=0)=>n.toLocaleString('ro-RO',{minimumFractionDigits:d,maximumFractionDigits:d});
+const fdate=s=>toDate(s).toLocaleDateString('ro-RO',{day:'numeric',month:'short',year:'numeric'});
+const zile=n=>n===1?'o zi':n>=20&&(n%100===0||n%100>=20)?nf(n)+' de zile':nf(n)+' zile';
+const today=()=>iso(new Date());
+const data={car:{},items:{},fuel:{},log:{}};
+let ready=false,backend=null,downloads={async save({filename,data}){
+    const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type:filename.endsWith('.ics')?'text/calendar':'application/json'}));
+    a.download=filename;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}},tab='service',open=null,toastT;
+const arr=k=>Object.entries(data[k]).map(([id,v])=>({...v,id}));
+const items=()=>{
+  const ids=new Set(DEFAULTS.map(d=>d.id));
+  return [...DEFAULTS.map(d=>({...d,...data.items[d.id],id:d.id})),...arr('items').filter(i=>!ids.has(i.id))].filter(i=>!i.hidden);
+};
+function context(){
+  const car=data.car,r=readings(car,arr('fuel'),arr('log'));
+  return{today:today(),km:r.length?r[r.length-1].km:null,rate:kmPerDay(r,car,today()),
+    warnKm:car.warnKm??1000,warnDays:car.warnDays??30};
+}
+function toast(m){const t=$('toast');t.textContent=m;t.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>t.hidden=true,5000)}
+
+/* stocare */
+const LS='carnet-auto-v1';
+const newId=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const queue={};
+function write(kind,id,value){
+  if(kind==='car')data.car=value; else if(value===null)delete data[kind][id]; else data[kind][id]=value;
+  render();
+  if(backend){
+    const ref=backend(kind,id),key=kind+'/'+id;
+    queue[key]=(queue[key]||Promise.resolve()).then(()=>value===null?ref.delete():ref.set(value))
+      .catch(e=>toast(e&&e.code==='quota_exceeded'?'Spațiul de date e plin. Șterge intrări vechi.':'Nu am putut salva. Verifică conexiunea și încearcă din nou.'));
+  }else{
+    try{localStorage.setItem(LS,JSON.stringify(data))}catch(e){toast('Datele nu pot fi salvate în acest browser.')}
+  }
+}
+function banner(m){$('banner').textContent=m||'';$('banner').hidden=!m}
+function local(){
+  try{Object.assign(data,JSON.parse(localStorage.getItem(LS))||{})}catch(e){banner('Nu pot citi datele salvate pe acest telefon.')}
+  ready=true;render();
+  if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
+}
+/* afișare */
+function describe(it,s){
+  if(it.kind==='expiry')return s.days<0?'Expirat de '+zile(-s.days):s.days===0?'Expiră azi':'Expiră în '+zile(s.days);
+  if(s.unknown)return 'De schimbat acum';
+  if(s.state==='over'){
+    const p=[];
+    if(s.kmLeft!=null&&s.kmLeft<=0)p.push(nf(-s.kmLeft)+' km');
+    if(s.days!=null&&s.days<0)p.push(zile(-s.days));
+    return 'Depășit cu '+p.join(' și ');
+  }
+  const p=[];
+  if(s.kmLeft!=null)p.push(nf(s.kmLeft)+' km');
+  if(s.days!=null)p.push(s.days===0?'până azi':zile(s.days));
+  return 'Mai ai '+p.join(' sau ');
+}
+function meta(it,s){
+  if(it.kind==='expiry')return 'Valabil până pe '+fdate(it.due);
+  if(s.unknown)return 'Nu se știe când a fost schimbată. Dacă găsești factura sau eticheta, apasă Editează.';
+  const p=[];
+  if(it.km&&it.lastKm!=null)p.push('la '+nf(it.lastKm+it.km)+' km');
+  if(it.months&&it.lastDate)p.push('până pe '+fdate(addMonths(it.lastDate,it.months)));
+  let t='Scadent '+p.join(' sau ');
+  if(s.kmLeft>0&&s.due&&(s.days==null||diffDays(today(),s.due)<s.days))t+='. Estimat: '+fdate(s.due);
+  if(s.partial)t+='. Lipsește '+(it.km&&s.kmLeft==null?'kilometrajul':'data ultimului schimb')+'.';
+  return t;
+}
+function renderService(c){
+  const list=items().map(it=>({it,s:itemStatus(it,c)}));
+  const rank={over:0,soon:1,ok:2};
+  const set=list.filter(x=>x.s.state!=='unset').sort((a,b)=>rank[a.s.state]-rank[b.s.state]||a.s.due.localeCompare(b.s.due));
+  const un=list.filter(x=>x.s.state==='unset');
+  const n=k=>set.filter(x=>x.s.state===k).length;
+  let h;
+  if(!ready)h='<strong>Se încarcă…</strong>';
+  else if(!set.length)h='<strong>Pornește carnetul</strong><ol><li>Atinge odometrul și scrie kilometrajul.</li><li>La „De completat”, trece ultimul schimb de ulei.</li><li>La „Alimentări”, adaugă următorul plin.</li></ol>';
+  else if(n('over')||n('soon'))h='<strong>'+[n('over')&&(n('over')===1?'1 termen depășit':n('over')+' termene depășite'),n('soon')&&(n('soon')===1?'1 termen aproape':n('soon')+' termene aproape')].filter(Boolean).join(', ')+'</strong><p class="mute">Sunt primele în listă.</p>';
+  else h='<strong>Totul e în termen</strong><p class="mute">Te avertizez cu '+nf(c.warnKm)+' km sau '+zile(c.warnDays)+' înainte.</p>';
+  $('summary').innerHTML=h;
+  $('items').innerHTML=set.map(({it,s})=>`<article class="item ${s.state}">
+    <div class="head"><span class="lamp" aria-hidden="true"></span><h3>${esc(it.name)}</h3></div>
+    <p class="state">${esc(describe(it,s))}</p><p class="mute">${esc(meta(it,s))}</p>
+    <div class="bar" aria-hidden="true"><i style="width:${Math.round(s.progress*100)}%"></i></div>
+    <div class="actions"><button type="button" class="primary" data-act="done" data-id="${esc(it.id)}">${it.kind==='expiry'?'Reînnoit':'Am făcut schimbul'}</button>
+    <button type="button" data-act="remind" data-id="${esc(it.id)}">Memento</button>
+    <button type="button" data-act="edit" data-id="${esc(it.id)}">Editează</button></div></article>`).join('');
+  $('unset').innerHTML=un.map(({it,s})=>`<div class="item slim row"><span>${esc(it.name)}${s.needKm?'<br><small class="mute">Setează kilometrajul actual</small>':''}</span><button type="button" data-act="edit" data-id="${esc(it.id)}">Completează</button></div>`).join('');
+  $('unsetWrap').hidden=!un.length;
+  $('restore').hidden=!arr('items').some(i=>i.hidden);
+}
+function chartSvg(seg,avg){
+  const s=seg.slice(-8),W=340,H=150,top=16,base=126,max=Math.max(...s.map(x=>x.cons),avg)*1.1;
+  const slot=(W-28)/8,bw=Math.min(28,slot-8),y=v=>base-(v/max)*(base-top);
+  const step=max>16?5:max>8?4:2;let g='';
+  for(let v=0;v<=max;v+=step)g+=`<line x1="24" x2="${W}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="18" y="${y(v)+4}" text-anchor="end">${v}</text>`;
+  const bars=s.map((x,i)=>{
+    const cx=28+slot*i+slot/2,t=y(x.cons),r=Math.min(4,base-t),l=cx-bw/2;
+    const tip=fdate(x.date)+': '+nf(x.cons,1)+' L/100 km pe '+nf(x.dist)+' km';
+    return `<g data-tip="${esc(tip)}"><title>${esc(tip)}</title><rect x="${cx-slot/2}" y="${top}" width="${slot}" height="${base-top}" fill="transparent"/>
+    <path d="M${l} ${base}V${t+r}Q${l} ${t} ${l+r} ${t}H${l+bw-r}Q${l+bw} ${t} ${l+bw} ${t+r}V${base}Z" fill="var(--accent)"/>
+    <text x="${cx}" y="${base+16}" text-anchor="middle">${esc(x.date.slice(8)+'.'+x.date.slice(5,7))}</text></g>`}).join('');
+  return `<h2>Consum pe fiecare plin</h2><p class="mute" id="tip">L/100 km. Linia punctată e media. Atinge o bară pentru detalii.</p>
+  <svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Consum pe ultimele plinuri">${g}${bars}<line x1="24" x2="${W}" y1="${y(avg)}" y2="${y(avg)}" stroke="var(--ink)" stroke-width="1.5" stroke-dasharray="5 4" pointer-events="none"/></svg>`;
+}
+function renderFuel(){
+  const f=arr('fuel'),c=consumption(f),money=f.reduce((t,e)=>t+(e.total||0),0);
+  const per=Object.fromEntries(c.seg.map(s=>[s.id,s.cons]));
+  $('stats').innerHTML=`<p class="mute">Consum mediu</p><p class="big">${c.avg==null?'–':nf(c.avg,1)}<em>L/100 km</em></p>
+  ${c.avg==null?`<p class="mute">${f.some(e=>e.full)?'Mai adaugă un plin complet ca să pot calcula.':'Se calculează de la al doilea plin complet.'}</p>`:''}
+  <dl><div><dt>Ultimul, L/100</dt><dd>${c.last==null?'–':nf(c.last,1)}</dd></div>
+  <div><dt>Cost la 100 km</dt><dd>${c.cost100==null?'–':nf(c.cost100,1)+' lei'}</dd></div>
+  <div><dt>Total plătit</dt><dd>${money?nf(money)+' lei':'–'}</dd></div></dl>`;
+  $('chart').innerHTML=c.seg.length>1?chartSvg(c.seg,c.avg):'';
+  $('fuel').innerHTML=f.sort((a,b)=>b.km-a.km).map(e=>`<div class="item slim row"><div><b>${esc(fdate(e.date))}</b> · ${nf(e.km)} km<br>
+    <span class="mute">${nf(e.liters,2)} L${e.total!=null?' · '+nf(e.total,2)+' lei ('+nf(e.total/e.liters,2)+' lei/L)':''}${e.full?'':' · parțial'}${per[e.id]!=null?' · '+nf(per[e.id],1)+' L/100 km':''}</span></div>
+    <button type="button" data-act="editFuel" data-id="${esc(e.id)}">Editează</button></div>`).join('');
+}
+function renderLog(){
+  const l=arr('log').sort((a,b)=>b.date.localeCompare(a.date)),sum=l.reduce((t,e)=>t+(e.cost||0),0);
+  $('logTotal').innerHTML=l.length?`<div class="summary"><strong>${nf(sum)} lei cheltuiți</strong><p class="mute">pe lucrările și documentele din istoric</p></div>`:'<div class="summary"><strong>Istoricul e gol</strong><p class="mute">Apare aici după ce apeși „Am făcut schimbul” sau „Reînnoit”.</p></div>';
+  $('log').innerHTML=l.map(e=>`<div class="item slim row"><div><b>${esc(e.name)}</b><br><span class="mute">${esc(fdate(e.date))}${e.km!=null?' · '+nf(e.km)+' km':''}${e.cost!=null?' · '+nf(e.cost,2)+' lei':''}${e.note?'<br>'+esc(e.note):''}</span></div>
+    <button type="button" data-act="delLog" data-id="${esc(e.id)}">Șterge</button></div>`).join('');
+}
+function render(){
+  const c=context(),car=data.car;
+  $('carName').textContent=car.name||'VW Passat B6';
+  $('plate').hidden=!car.plate;$('plateNo').textContent=car.plate||'';
+  const d=c.km==null?'------':String(Math.round(c.km)).padStart(6,'0');
+  $('digits').innerHTML=[...d].map(x=>'<span>'+esc(x)+'</span>').join('')+'<em>km</em>';
+  $('odoHint').textContent=!ready?'Se încarcă datele…':c.km==null?'Atinge pentru a scrie kilometrajul':'Atinge pentru actualizare';
+  $('odo').setAttribute('aria-label',(c.km==null?'Kilometraj necompletat':'Kilometraj '+c.km)+'. Actualizează');
+  renderService(c);renderFuel();renderLog();
+}
+function showTab(t){
+  tab=['service','alimentari','istoric'].includes(t)?t:'service';
+  for(const b of document.querySelectorAll('nav button'))b.setAttribute('aria-selected',b.dataset.tab===tab);
+  for(const k of ['service','alimentari','istoric'])$('p-'+k).hidden=k!==tab;
+}
+
+/* formulare */
+const num=s=>{s=String(s).replace(/\s/g,'');if(!s)return null;
+  if(s.includes(','))s=s.replace(/\./g,'').replace(',','.');const n=Number(s);return Number.isFinite(n)&&n>=0?n:NaN};
+const kmNum=s=>{s=String(s).replace(/[\s.]/g,'');if(!s)return null;return /^\d{1,7}$/.test(s)?Number(s):NaN};
+const F=(id,label,value,extra={})=>({id,label,value:value??'',...extra});
+const KM={inputmode:'numeric'},DEC={inputmode:'decimal'},DATE={type:'date'};
+const dec=v=>v==null?'':String(v).replace('.',',');
+const forms={
+  km(){const c=context();return{title:'Kilometraj actual',fields:[F('km','Kilometri în bord',c.km,KM)],
+    submit(v){const km=kmNum(v.km);if(km==null||isNaN(km))return 'Scrie kilometrajul doar cu cifre.';
+      write('car','car',{...data.car,km,kmDate:today()})}}},
+  car(){const c=context(),a=data.car;return{title:'Setări',fields:[
+      F('name','Numele mașinii',a.name,{placeholder:'ex. Passat-ul meu'}),F('plate','Număr de înmatriculare',a.plate,{placeholder:'ex. B 123 ABC'}),
+      F('km','Kilometraj actual',c.km,KM),F('warnKm','Avertizează cu atâția km înainte',c.warnKm,KM),
+      F('warnDays','Avertizează cu atâtea zile înainte',c.warnDays,KM),F('kmYear','Cam câți km faci pe an',a.kmYear??12000,KM)],
+    submit(v){
+      const km=kmNum(v.km),wk=kmNum(v.warnKm),wd=kmNum(v.warnDays),ky=kmNum(v.kmYear);
+      if([km,wk,wd,ky].some(x=>Number.isNaN(x)))return 'Folosește doar cifre în câmpurile numerice.';
+      const o={...data.car,name:v.name.trim().slice(0,40),plate:v.plate.trim().toUpperCase().slice(0,12),warnKm:wk??1000,warnDays:wd??30,kmYear:ky||12000};
+      if(km!=null&&km!==c.km){o.km=km;o.kmDate=today()}
+      write('car','car',o)}}},
+  edit(id){
+    const it=id?items().find(i=>i.id===id):null;if(id&&!it)return null;
+    const isNew=!it,exp=it&&it.kind==='expiry';
+    const fields=[F('name','Denumire',it?.name)];
+    if(isNew)fields.push(F('isExp','Are dată de expirare (ex. trusă medicală)',false,{type:'checkbox'}));
+    if(!exp)fields.push(F('km','Se schimbă la fiecare (km)',it?.km,KM),F('months','sau la fiecare (luni)',it?.months,KM),
+      F('lastKm','Km la ultimul schimb',it?.lastKm,KM),F('lastDate','Data ultimului schimb',it?.lastDate,DATE));
+    if(exp||isNew)fields.push(F('due','Data expirării',it?.due,DATE));
+    return{title:isNew?'Lucrare nouă':it.name,
+      note:!isNew&&!exp?'Intervalele sunt orientative. Verifică manualul mașinii.':'',fields,
+      danger:it&&{label:'Șterge lucrarea',run(){DEFAULTS.some(d=>d.id===id)?write('items',id,{hidden:true}):write('items',id,null)}},
+      submit(v){
+        const name=v.name.trim().slice(0,60);if(!name)return 'Scrie o denumire.';
+        let o;
+        if(isNew?v.isExp:exp){
+          if(isNew&&!v.due)return 'Alege data expirării.';
+          o={name,kind:'expiry',due:v.due||null};
+        }else{
+          const km=kmNum(v.km),months=kmNum(v.months),lastKm=kmNum(v.lastKm);
+          if([km,months,lastKm].some(x=>Number.isNaN(x)))return 'Folosește doar cifre la km și luni.';
+          if(!km&&!months)return 'Completează intervalul în km sau în luni.';
+          o={name,kind:'service',km:km||null,months:months||null,lastKm,lastDate:v.lastDate||null};
+          if(it?.unknown&&lastKm==null&&!o.lastDate)o.unknown=true;
+        }
+        write('items',id||newId(),o)}}},
+  done(id){
+    const it=items().find(i=>i.id===id);if(!it)return null;const exp=it.kind==='expiry';
+    return{title:(exp?'Reînnoire: ':'Schimb făcut: ')+it.name,fields:[
+      F('date',exp?'Data plății':'Data schimbului',today(),DATE),
+      ...(exp?[F('due','Valabil până la',null,DATE)]:[F('km','Kilometraj la schimb',context().km,KM)]),
+      F('cost','Cost în lei (opțional)',null,DEC),F('note','Notă (opțional)',null,{placeholder:'ex. ulei 5W30, service-ul X'})],
+    submit(v){
+      if(!v.date||v.date>today())return 'Alege o dată de azi sau din trecut.';
+      const cost=num(v.cost);if(Number.isNaN(cost))return 'Costul trebuie să fie un număr.';
+      let km=null;const {id:_,...base}=it;
+      if(exp){if(!v.due||v.due<=v.date)return 'Alege noua dată de expirare, după data plății.';write('items',id,{...base,due:v.due})}
+      else{km=kmNum(v.km);if(Number.isNaN(km)||(it.km&&km==null))return 'Scrie kilometrajul de la schimb, doar cifre.';
+        if(!it.lastDate||v.date>=it.lastDate)write('items',id,{...base,lastDate:v.date,lastKm:km})}
+      write('log',newId(),{date:v.date,itemId:id,name:it.name,km,cost,note:v.note.trim().slice(0,200)})}}},
+  fuel(id){
+    const e=id?data.fuel[id]:null;if(id&&!e)return null;
+    return{title:e?'Editează alimentarea':'Alimentare nouă',fields:[
+      F('date','Data',e?.date??today(),DATE),F('km','Kilometraj în bord',e?.km,{...KM,placeholder:context().km!=null?'ultimul: '+context().km:'ex. 125400'}),
+      F('liters','Litri',dec(e?.liters),DEC),F('total','Total plătit în lei (opțional)',dec(e?.total),DEC),
+      F('full','Am făcut plinul',e?e.full:true,{type:'checkbox'}),F('missed','Am sărit peste o alimentare înainte de aceasta',e?.missed||false,{type:'checkbox'})],
+    danger:e&&{label:'Șterge',run(){write('fuel',id,null)}},
+    submit(v){
+      const km=kmNum(v.km),liters=num(v.liters),total=num(v.total);
+      if(!v.date||v.date>today())return 'Alege o dată de azi sau din trecut.';
+      if(km==null||Number.isNaN(km))return 'Scrie kilometrajul doar cu cifre.';
+      if(!(liters>0&&liters<500))return 'Scrie câți litri ai alimentat.';
+      if(Number.isNaN(total))return 'Totalul trebuie să fie un număr.';
+      const o={date:v.date,km,liters,total,full:v.full,missed:v.missed};
+      const err=fuelOrderError(o,arr('fuel').filter(x=>x.id!==id));if(err)return err;
+      write('fuel',id||newId(),o)}}},
+  delLog(id){const e=data.log[id];if(!e)return null;
+    return{title:'Ștergi din istoric?',note:e.name+', '+fdate(e.date)+'. Termenul lucrării rămâne neschimbat.',fields:[],ok:'Șterge',submit(){write('log',id,null)}}},
+  remind(id){
+    const it=items().find(i=>i.id===id);if(!it)return null;const r=reminder(it);if(!r)return null;
+    return{title:'Memento: '+it.name,note:'Va apărea pe '+fdate(r.when)+', la ora 9. Scadență: '+fdate(r.due)+'.',fields:[],
+      links:`<div class="actions"><a class="btn primary" target="_blank" rel="noopener" href="${esc(gcal(r))}">Google Calendar</a>
+      ${downloads?'<button type="button" data-ics="'+esc(id)+'">Fișier .ics (iPhone, Outlook)</button>':''}</div>`}},
+};
+
+/* calendar */
+function reminder(it){
+  const c=context(),s=itemStatus(it,c);if(s.state==='unset')return null;
+  let when=addDays(s.due,-c.warnDays);const min=addDays(c.today,1);if(when<min)when=min;
+  return{id:it.id,when,due:s.due,title:'Mașină: '+it.name+' (scadent '+fdate(s.due)+')',
+    text:(it.kind==='expiry'?'':meta(it,s)+' ')+'Din Carnetul mașinii.'};
+}
+const stamp=d=>d.replace(/-/g,'');
+const gcal=r=>'https://calendar.google.com/calendar/render?action=TEMPLATE&text='+encodeURIComponent(r.title)+'&dates='+stamp(r.when)+'T090000/'+stamp(r.when)+'T093000&details='+encodeURIComponent(r.text);
+const icsText=s=>s.replace(/\\/g,'\\\\').replace(/;/g,'\\;').replace(/,/g,'\\,').replace(/\r?\n/g,'\\n');
+function ics(list){
+  const now=new Date().toISOString().replace(/[-:]|\.\d+/g,'');
+  return ['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Carnetul masinii//RO',
+    ...list.flatMap(r=>['BEGIN:VEVENT','UID:'+r.id+'@carnetul-masinii','DTSTAMP:'+now,'DTSTART:'+stamp(r.when)+'T090000','DURATION:PT30M',
+      'SUMMARY:'+icsText(r.title),'DESCRIPTION:'+icsText(r.text),'BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:'+icsText(r.title),'TRIGGER:PT0M','END:VALARM','END:VEVENT']),
+    'END:VCALENDAR',''].join('\r\n');
+}
+async function saveIcs(list){
+  if(!list.length)return toast('Completează întâi cel puțin un termen.');
+  if(!downloads)return toast('Descărcarea nu e disponibilă aici. Folosește butonul Google Calendar de la fiecare lucrare.');
+  try{await downloads.save({filename:'mementouri-masina.ics',data:ics(list)})}
+  catch(e){if(e&&e.code!=='declined')toast('Nu am putut descărca fișierul. Încearcă din browser sau folosește Google Calendar.')}
+}
+
+function show(kind,arg){
+  const spec=forms[kind](arg);if(!spec)return;open={kind,arg,spec};
+  $('frm').innerHTML=`<h3>${esc(spec.title)}</h3>${spec.note?`<p class="mute">${esc(spec.note)}</p>`:''}
+  ${spec.fields.map(f=>f.type==='checkbox'
+    ?`<label class="check"><input type="checkbox" id="f-${f.id}" ${f.value?'checked':''}>${esc(f.label)}</label>`
+    :`<label>${esc(f.label)}<input id="f-${f.id}" type="${f.type||'text'}" value="${esc(f.value)}" ${f.inputmode?`inputmode="${f.inputmode}"`:''} placeholder="${esc(f.placeholder||'')}" autocomplete="off"></label>`).join('')}
+  ${spec.links||''}<p class="err" id="err" role="alert" hidden></p>
+  <div class="foot">${spec.danger?`<button type="button" class="danger" id="danger">${esc(spec.danger.label)}</button>`:''}
+  <button type="button" id="cancel">${spec.submit?'Renunță':'Închide'}</button>${spec.submit?`<button type="submit" class="primary">${esc(spec.ok||'Salvează')}</button>`:''}</div>`;
+  if(!$('dlg').open)$('dlg').showModal();
+}
+const close=()=>{open=null;$('dlg').close()};
+const values=()=>Object.fromEntries(open.spec.fields.map(f=>[f.id,f.type==='checkbox'?$('f-'+f.id).checked:$('f-'+f.id).value]));
+$('dlg').addEventListener('close',()=>{open=null});
+$('frm').addEventListener('submit',ev=>{
+  ev.preventDefault();if(!open||!open.spec.submit)return;
+  const err=open.spec.submit(values());
+  if(err){$('err').textContent=err;$('err').hidden=false}else close();
+});
+$('frm').addEventListener('click',ev=>{
+  const b=ev.target.closest('button');if(!b)return;
+  if(b.id==='cancel')close();
+  else if(b.id==='danger'){if(b.dataset.sure){open.spec.danger.run();close()}else{b.dataset.sure=1;b.textContent='Apasă din nou pentru ștergere'}}
+  else if(b.dataset.ics){const it=items().find(i=>i.id===b.dataset.ics);saveIcs([reminder(it)])}
+});
+document.addEventListener('click',ev=>{
+  const tip=ev.target.closest('[data-tip]');if(tip){$('tip').textContent=tip.dataset.tip;return}
+  const b=ev.target.closest('button');if(!b||$('dlg').contains(b)||b.id==='backup'||b.id==='importBtn')return;
+  if(b.dataset.tab){showTab(b.dataset.tab);try{history.replaceState(null,'','#'+tab)}catch(e){}return}
+  if(!ready)return toast('Datele încă se încarcă.');
+  const {act,id}=b.dataset;
+  if(b.id==='odo')show('km');else if(b.id==='btnCar')show('car');
+  else if(act==='addItem')show('edit');else if(act==='addFuel')show('fuel');else if(act==='editFuel')show('fuel',id);
+  else if(act==='edit'||act==='done'||act==='remind'||act==='delLog')show(act,id);
+  else if(act==='restore'){for(const i of arr('items'))if(i.hidden)write('items',i.id,null)}
+  else if(act==='icsAll')saveIcs(items().map(reminder).filter(Boolean));
+});
+/* copie de siguranță */
+$('backup').addEventListener('click',()=>downloads.save({filename:'carnet-masina-copie.json',data:JSON.stringify(data,null,1)}));
+$('importBtn').addEventListener('click',()=>$('importFile').click());
+$('importFile').addEventListener('change',async ev=>{
+  const f=ev.target.files[0];ev.target.value='';if(!f)return;
+  try{
+    const d=JSON.parse(await f.text()),obj=o=>o&&typeof o==='object'&&!Array.isArray(o);
+    if(!['car','items','fuel','log'].every(k=>obj(d[k])))throw 0;
+    if(!confirm('Datele de pe telefon vor fi înlocuite cu cele din fișier. Continui?'))return;
+    for(const k of ['car','items','fuel','log'])data[k]=d[k];
+    localStorage.setItem(LS,JSON.stringify(data));render();toast('Datele au fost importate.');
+  }catch(e){toast('Fișierul nu e o copie validă a carnetului.')}
+});
+showTab(location.hash.slice(1));local();
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+window.addEventListener('hashchange',()=>showTab(location.hash.slice(1)));
+</script>
+</body>
+</html>
